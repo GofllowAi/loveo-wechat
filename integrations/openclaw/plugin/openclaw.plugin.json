@@ -1,0 +1,16 @@
+{
+  "id": "niannian",
+  "name": "loveo",
+  "description": "让 OpenClaw 的回复来自「loveo」伴侣引擎（永久记忆 + 真人化聊天）",
+  "version": "0.1.0",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "endpoint": { "type": "string", "description": "loveo 引擎地址，默认 http://127.0.0.1:8787" },
+      "apiKey": { "type": "string", "description": "引擎设置了 server.apiKey 时填写" },
+      "peer": { "type": "string", "description": "对应引擎里的聊天对象，默认 owner" },
+      "channels": { "type": "array", "items": { "type": "string" }, "description": "只接管这些渠道（如 openclaw-weixin）；留空接管全部" }
+    }
+  }
+}

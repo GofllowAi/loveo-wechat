@@ -1,0 +1,53 @@
+name: 报告问题 / Bug report
+description: loveo 哪里不对劲、报错或者用不了 / Something is broken or behaves wrong
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **先保护隐私：** 不要贴真实的聊天记录、TA 的名字和记忆、API Key、微信二维码。需要举例就自己编一段，或者用自带的样例记录。
+        **Privacy first:** don't paste real chat history, real names or memories, API keys, or WeChat QR codes. Make up an example or use the built-in sample.
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么 / What happened
+      description: 你做了什么、看到了什么、本来应该怎样。 / What you did, what you saw, what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 怎么复现 / Steps to reproduce
+      placeholder: |
+        1. 打开「聊天记录」页
+        2. 拖进一个 CSV
+        3. 点「开始整合」后报错 …
+  - type: dropdown
+    id: where
+    attributes:
+      label: 在哪里用的 / Where
+      options:
+        - Mac 桌面版 / Mac app
+        - Windows 桌面版 / Windows app
+        - 从源码运行 / From source (node bin/niannian.js)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / Version
+      description: 安装包文件名里的版本号（如 loveo-0.1.0-mac-arm64.dmg）；从源码运行就写 git log 最上面那条的编号 / The version in the installer name, or the latest commit id when running from source
+      placeholder: 0.1.0
+  - type: input
+    id: model
+    attributes:
+      label: 模型服务商和模型 / Model provider and model
+      placeholder: DeepSeek / deepseek-chat
+  - type: textarea
+    id: logs
+    attributes:
+      label: 报错信息 / Error message
+      description: |
+        页面上的提示，或日志（Mac：~/Library/Logs/loveo.log；Windows：%LOCALAPPDATA%\loveo\loveo.log）。贴之前看一眼，删掉里面的名字和聊天内容。
+        The message on the page, or the log. Remove any names or chat text before pasting.
+      render: text

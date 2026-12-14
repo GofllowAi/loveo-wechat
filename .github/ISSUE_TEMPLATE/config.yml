@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 新手教程 / Getting started
+    url: https://github.com/GofllowAi/loveo-wechat#新手上手5-步
+    about: 安装、接模型、导入聊天记录、连微信的 5 步 / The 5 setup steps
+  - name: 进阶说明 / Advanced guide
+    url: https://github.com/GofllowAi/loveo-wechat/blob/main/docs/advanced.md
+    about: 原理、聊天记录格式、命令行、配置文件 / How it works, formats, CLI, config

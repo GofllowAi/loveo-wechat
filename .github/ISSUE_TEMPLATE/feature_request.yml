@@ -1,0 +1,21 @@
+name: 提建议 / Feature request
+description: 想让 loveo 多做点什么、或者哪里可以更好用 / An idea or improvement
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        不要贴真实的聊天记录、名字和 API Key。 / Please don't paste real chat history, names or API keys.
+  - type: textarea
+    id: problem
+    attributes:
+      label: 现在哪里不方便 / What's the problem
+      description: 你想做什么，现在卡在哪。 / What you're trying to do and what gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 希望怎样 / What you'd like
+    validations:
+      required: true

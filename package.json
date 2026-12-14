@@ -1,0 +1,57 @@
+{
+  "name": "loveo",
+  "version": "0.3.0",
+  "description": "loveo —— 用聊天记录复刻一个人的说话方式，让 TA 在你的微信里回消息。",
+  "type": "module",
+  "license": "MIT",
+  "author": "GofllowAi",
+  "homepage": "https://github.com/GofllowAi/loveo-wechat#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GofllowAi/loveo-wechat.git"
+  },
+  "bugs": {
+    "url": "https://github.com/GofllowAi/loveo-wechat/issues"
+  },
+  "bin": {
+    "loveo": "bin/niannian.js",
+    "niannian": "bin/niannian.js"
+  },
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "personas",
+    "integrations",
+    "README.md",
+    "README.en.md",
+    "LICENSE",
+    "examples"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node bin/niannian.js",
+    "chat": "node bin/niannian.js chat",
+    "demo": "node bin/niannian.js --demo",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "keywords": [
+    "wechat",
+    "clawbot",
+    "openclaw",
+    "ilink",
+    "digital-twin",
+    "chat-clone",
+    "ai-companion",
+    "long-term-memory",
+    "chat-history",
+    "persona",
+    "wechat-bot",
+    "i18n"
+  ]
+}

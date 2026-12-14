@@ -1,0 +1,13 @@
+{
+  "name": "openclaw-niannian",
+  "version": "0.1.0",
+  "description": "OpenClaw 插件：把回复交给「loveo」伴侣引擎",
+  "type": "module",
+  "license": "MIT",
+  "openclaw": {
+    "extensions": ["./index.js"]
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.5.12"
+  }
+}

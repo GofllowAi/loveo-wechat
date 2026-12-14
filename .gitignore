@@ -1,0 +1,17 @@
+node_modules/
+.niannian/
+data/
+*.db
+*.db-wal
+*.db-shm
+.env
+.DS_Store
+.niannian-preview/
+dist/
+
+# 本机工具配置、导出的角色文件（里面有聊天记录）
+.claude/
+eval/results/
+*.loveo
+*.niannian
+*.tmp

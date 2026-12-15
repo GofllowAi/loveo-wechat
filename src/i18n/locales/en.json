@@ -895,5 +895,10 @@
  "TA 以前不发表情包": "They never used to send stickers",
  "聊天记录里看不出 TA 多常发，先按大约每回你 {n} 次发一次": "The chat history doesn't show how often they did, so for now it's about once every {n} replies",
  "聊天记录不多，先按大约每回你 {n} 次发一次": "There isn't much chat history, so for now it's about once every {n} replies",
- "大约每回你 {n} 次发一次": "About once every {n} replies"
+ "大约每回你 {n} 次发一次": "About once every {n} replies",
+ "外观": "Appearance",
+ "窗口背景": "Window background",
+ "透明": "Clear",
+ "磨砂": "Frosted",
+ "透明能看到后面的桌面；磨砂只透出一点桌面的颜色，字更清楚。": "Clear shows the desktop behind the window. Frosted lets only a hint of its color through, so text is easier to read."
 }

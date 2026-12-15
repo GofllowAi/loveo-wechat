@@ -44,7 +44,7 @@ export const DEFAULTS = {
   // 自动备份：每天把每个角色的数据库完整备份一份，保留最近 keep 天
   backup: { enabled: true, keep: 14 },
   // 桌面版：连上微信后开机自动启动（在后台运行）；连着微信时不让电脑自动睡眠（屏幕照常熄灭）
-  desktop: { autoStart: true, keepAwake: true },
+  desktop: { autoStart: true, keepAwake: true, background: "clear" }, // background：窗口背景，clear 透明（透出桌面）/ frosted 磨砂（只透出一点桌面的颜色）
   memory: {
     recallK: 6,
     reflectEvery: 6, // 每攒够几条新消息整理一次记忆

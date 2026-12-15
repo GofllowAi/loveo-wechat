@@ -13,8 +13,8 @@ The 5 steps in the [README](../README.en.md) are all you need to get going, so f
 
 | System | Download | Notes |
 |---|---|---|
-| macOS 12+ | `loveo-<version>-mac-arm64.dmg` (Apple silicon) / `mac-x86_64.dmg` (Intel) | Drag into Applications. A native window with the system's frosted-glass look; closing the window keeps it in the menu bar |
-| Windows 10 / 11 | `loveo-<version>-windows-x64.zip` | Extract, then double-click `loveo.exe`. Uses Mica on Windows 11; closing the window keeps it in the tray |
+| macOS 12+ | `loveo-<version>-mac-arm64.dmg` (Apple silicon) / `mac-x86_64.dmg` (Intel) | Drag into Applications. A native window that lets the desktop show through (clear or frosted, your choice in Settings); closing the window keeps it in the menu bar |
+| Windows 10 / 11 | `loveo-<version>-windows-x64.zip` | Extract, then double-click `loveo.exe`. On Windows 11 the desktop shows through the window (clear or frosted, your choice in Settings); closing the window keeps it in the tray |
 
 Both are on the [Releases](https://github.com/GofllowAi/loveo-wechat/releases) page. Installers are built automatically by GitHub Actions when a `v*` tag is pushed (see `.github/workflows/desktop.yml`). To build them yourself:
 

@@ -680,7 +680,13 @@ export class App extends EventEmitter {
       expired: w.status === "expired",
       autoStart: this.cfg.desktop?.autoStart !== false,
       keepAwake: this.cfg.desktop?.keepAwake !== false,
+      clear: this.desktopBackground() === "clear",
     };
+  }
+
+  /** 桌面版窗口背景：clear 透明（透出桌面），frosted 磨砂（只透出一点桌面的颜色）。 */
+  desktopBackground() {
+    return this.cfg.desktop?.background === "frosted" ? "frosted" : "clear";
   }
 
   wechatStatus() {
@@ -797,7 +803,7 @@ export class App extends EventEmitter {
         stickers: { level: LEVELS.includes(this.cfg.stickers?.level) ? this.cfg.stickers.level : "data" },
         timezone: { chosen: this.chosenTz ?? "", effective: this.cfg.user.timezone, system: Intl.DateTimeFormat().resolvedOptions().timeZone || "" },
         backup: this.backupInfo(),
-        desktop: { autoStart: this.cfg.desktop?.autoStart !== false, keepAwake: this.cfg.desktop?.keepAwake !== false },
+        desktop: { autoStart: this.cfg.desktop?.autoStart !== false, keepAwake: this.cfg.desktop?.keepAwake !== false, background: this.desktopBackground() },
       },
       ready: !!this.engine,
     };

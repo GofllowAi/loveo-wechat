@@ -895,5 +895,10 @@
  "TA 以前不发表情包": "Antes no enviaba stickers",
  "聊天记录里看不出 TA 多常发，先按大约每回你 {n} 次发一次": "El historial no muestra con qué frecuencia lo hacía; por ahora, más o menos uno cada {n} respuestas",
  "聊天记录不多，先按大约每回你 {n} 次发一次": "Hay poco historial; por ahora, más o menos uno cada {n} respuestas",
- "大约每回你 {n} 次发一次": "Más o menos uno cada {n} respuestas"
+ "大约每回你 {n} 次发一次": "Más o menos uno cada {n} respuestas",
+ "外观": "Apariencia",
+ "窗口背景": "Fondo de la ventana",
+ "透明": "Transparente",
+ "磨砂": "Esmerilado",
+ "透明能看到后面的桌面；磨砂只透出一点桌面的颜色，字更清楚。": "Transparente deja ver el escritorio que hay detrás. Esmerilado solo deja pasar un poco de su color, así el texto se lee mejor."
 }

@@ -3,6 +3,7 @@
 #
 #   desktop/macos/build.sh                      # 用本机的 node，打当前架构
 #   NODE_BIN=/path/to/node ARCH=x86_64 DMG=1 desktop/macos/build.sh
+#   PREVIEW=1 desktop/macos/build.sh            # 预览版：单独的名字、数据目录，用离线演示，可以和正式版一起开
 #
 # App 里自带一份 node 运行时，用户不需要装任何东西。
 set -euo pipefail
@@ -11,7 +12,9 @@ OUT="${OUT:-$ROOT/dist}"
 ARCH="${ARCH:-$(uname -m)}"
 NODE_BIN="${NODE_BIN:-$(command -v node)}"
 VERSION="$(node -p "require('$ROOT/package.json').version")"
-APP="$OUT/loveo.app"
+NAME="loveo"
+[ "${PREVIEW:-0}" = "1" ] && NAME="loveo 液态玻璃预览"
+APP="$OUT/$NAME.app"
 
 echo "→ 打包 loveo ${VERSION}（${ARCH}）"
 rm -rf "$APP"
@@ -20,6 +23,13 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/app"
 # 1. 原生外壳
 swiftc -O -target "$ARCH-apple-macos12.0" -o "$APP/Contents/MacOS/loveo" "$ROOT/desktop/macos/main.swift" -framework Cocoa -framework WebKit -framework ServiceManagement -framework UserNotifications
 sed "s/__VERSION__/$VERSION/g" "$ROOT/desktop/macos/Info.plist" > "$APP/Contents/Info.plist"
+if [ "${PREVIEW:-0}" = "1" ]; then
+  PB() { /usr/libexec/PlistBuddy -c "$1" "$APP/Contents/Info.plist"; }
+  PB "Set :CFBundleIdentifier io.github.niannian.preview"
+  PB "Set :CFBundleName $NAME"
+  PB "Set :CFBundleDisplayName $NAME"
+  PB "Add :LoveoPreview bool true"
+fi
 [ -f "$ROOT/desktop/assets/AppIcon.icns" ] || "$ROOT/desktop/make-icons.sh"
 cp "$ROOT/desktop/assets/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 cp "$ROOT/desktop/assets/MenuBarIcon.png" "$ROOT/desktop/assets/MenuBarIcon@2x.png" "$APP/Contents/Resources/"

@@ -895,5 +895,10 @@
  "TA 以前不发表情包": "Dulu tidak pernah kirim stiker",
  "聊天记录里看不出 TA 多常发，先按大约每回你 {n} 次发一次": "Riwayat chat tidak menunjukkan seberapa sering, jadi sementara kira-kira sekali tiap {n} balasan",
  "聊天记录不多，先按大约每回你 {n} 次发一次": "Riwayat chat masih sedikit, jadi sementara kira-kira sekali tiap {n} balasan",
- "大约每回你 {n} 次发一次": "Kira-kira sekali tiap {n} balasan"
+ "大约每回你 {n} 次发一次": "Kira-kira sekali tiap {n} balasan",
+ "外观": "Tampilan",
+ "窗口背景": "Latar jendela",
+ "透明": "Transparan",
+ "磨砂": "Buram",
+ "透明能看到后面的桌面；磨砂只透出一点桌面的颜色，字更清楚。": "Transparan memperlihatkan desktop di belakangnya. Buram hanya meneruskan sedikit warnanya, jadi teks lebih mudah dibaca."
 }

@@ -895,5 +895,10 @@
  "TA 以前不发表情包": "Prima non mandava sticker",
  "聊天记录里看不出 TA 多常发，先按大约每回你 {n} 次发一次": "La cronologia non mostra quanto spesso; per ora circa uno ogni {n} risposte",
  "聊天记录不多，先按大约每回你 {n} 次发一次": "La cronologia è breve; per ora circa uno ogni {n} risposte",
- "大约每回你 {n} 次发一次": "Circa uno ogni {n} risposte"
+ "大约每回你 {n} 次发一次": "Circa uno ogni {n} risposte",
+ "外观": "Aspetto",
+ "窗口背景": "Sfondo della finestra",
+ "透明": "Trasparente",
+ "磨砂": "Satinato",
+ "透明能看到后面的桌面；磨砂只透出一点桌面的颜色，字更清楚。": "Trasparente lascia vedere la scrivania dietro. Satinato lascia passare solo un po' del suo colore, così il testo si legge meglio."
 }

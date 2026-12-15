@@ -895,5 +895,10 @@
  "TA 以前不发表情包": "Antes não mandava figurinhas",
  "聊天记录里看不出 TA 多常发，先按大约每回你 {n} 次发一次": "O histórico não mostra com que frequência; por enquanto, cerca de uma a cada {n} respostas",
  "聊天记录不多，先按大约每回你 {n} 次发一次": "Há pouco histórico; por enquanto, cerca de uma a cada {n} respostas",
- "大约每回你 {n} 次发一次": "Cerca de uma a cada {n} respostas"
+ "大约每回你 {n} 次发一次": "Cerca de uma a cada {n} respostas",
+ "外观": "Aparência",
+ "窗口背景": "Fundo da janela",
+ "透明": "Transparente",
+ "磨砂": "Fosco",
+ "透明能看到后面的桌面；磨砂只透出一点桌面的颜色，字更清楚。": "Transparente deixa ver a área de trabalho atrás. Fosco deixa passar só um pouco da cor dela, e o texto fica mais fácil de ler."
 }

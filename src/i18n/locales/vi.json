@@ -895,5 +895,10 @@
  "TA 以前不发表情包": "Trước đây không gửi sticker",
  "聊天记录里看不出 TA 多常发，先按大约每回你 {n} 次发一次": "Lịch sử chat không cho biết tần suất, tạm thời khoảng {n} lần trả lời thì gửi một lần",
  "聊天记录不多，先按大约每回你 {n} 次发一次": "Lịch sử chat còn ít, tạm thời khoảng {n} lần trả lời thì gửi một lần",
- "大约每回你 {n} 次发一次": "Khoảng {n} lần trả lời thì gửi một lần"
+ "大约每回你 {n} 次发一次": "Khoảng {n} lần trả lời thì gửi một lần",
+ "外观": "Giao diện",
+ "窗口背景": "Nền cửa sổ",
+ "透明": "Trong suốt",
+ "磨砂": "Kính mờ",
+ "透明能看到后面的桌面；磨砂只透出一点桌面的颜色，字更清楚。": "Trong suốt cho thấy màn hình nền phía sau. Kính mờ chỉ để lộ một chút màu của màn hình nền nên chữ dễ đọc hơn."
 }

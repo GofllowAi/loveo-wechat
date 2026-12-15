@@ -85,7 +85,7 @@ export function createServer({ app, cfg = app.cfg, log = silentLogger }) {
     return fs
       .readFileSync(path.join(HERE, "web", "index.html"), "utf8")
       .replace(/<html lang="[^"]*">/, `<html lang="${lang}">`)
-      .replace("</head>", () => `<script>window.LOVEO_I18N = ${i18n};</script>\n</head>`);
+      .replace("</head>", () => `<script>window.LOVEO_BG = "${app.desktopBackground()}";</script>\n<script>window.LOVEO_I18N = ${i18n};</script>\n</head>`);
   };
   const clients = new Set();
   const push = (type, data) => {

@@ -29,13 +29,21 @@ test("桌面模式：服务启动后把地址和在线状态告诉外壳；开�
     const url = JSON.parse((await waitFor(/NIANNIAN_READY (\{.*\})\n/, "NIANNIAN_READY"))[1]).url;
     await waitFor(/NIANNIAN_STATE /, "NIANNIAN_STATE");
     const { lang, text, ...first } = states()[0];
-    assert.deepEqual(first, { name: "", online: false, paused: false, loggedIn: false, expired: false, autoStart: true, keepAwake: true });
+    assert.deepEqual(first, { name: "", online: false, paused: false, loggedIn: false, expired: false, autoStart: true, keepAwake: true, clear: true });
     // 外壳菜单和通知的文字跟着设置台的语言走
     assert.equal(lang, "zh-CN");
     assert.equal(text.quit, "退出 loveo");
     await fetch(`${url}/api/settings`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ desktop: { keepAwake: false } }) });
     await waitFor(/"keepAwake":false/, "keepAwake 变化");
     assert.equal(states().at(-1).keepAwake, false);
+    // 窗口背景：默认透明；改成磨砂后外壳马上知道，页面一打开就是对的；不认识的值当透明
+    const bg = (background) => fetch(`${url}/api/settings`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ desktop: { background } }) }).then((r) => r.json());
+    assert.match(await (await fetch(`${url}/?desktop=mac`)).text(), /LOVEO_BG = "clear"/);
+    assert.equal((await bg("frosted")).settings.desktop.background, "frosted");
+    await waitFor(/"clear":false/, "背景变化");
+    assert.equal(states().at(-1).keepAwake, false);
+    assert.match(await (await fetch(`${url}/?desktop=mac`)).text(), /LOVEO_BG = "frosted"/);
+    assert.equal((await bg("<b>")).settings.desktop.background, "clear");
     assert.match(url, /^http:\/\/127\.0\.0\.1:\d+$/);
     assert.equal((await (await fetch(`${url}/health`)).json()).ok, true);
     const page = await (await fetch(`${url}/?desktop=mac`)).text();

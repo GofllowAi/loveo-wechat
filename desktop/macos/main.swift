@@ -1,5 +1,5 @@
 // loveo · macOS 桌面版
-// 原生窗口（系统毛玻璃材质）里放设置台；内置的 Node 服务在后台跑，负责微信收发。
+// 原生窗口（底下是系统的玻璃，透出桌面；设置里可选透明或磨砂）里放设置台；内置的 Node 服务在后台跑，负责微信收发。
 // 关掉窗口不会退出：loveo 留在菜单栏，TA 继续在微信里回消息。要彻底退出用菜单栏或 ⌘Q。
 // 想让 TA 一直在线：连上微信后开机自动启动（在后台运行，不弹窗口），连着微信时不让电脑自动睡眠；
 // 微信登录失效时发系统通知提醒重新扫码。这些开关在设置台「设置 → 在这台电脑上运行」里。
@@ -11,6 +11,8 @@ import WebKit
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, UNUserNotificationCenterDelegate {
     private var window: NSWindow!
     private var webView: WKWebView!
+    private var clearView: NSView?    // 透明：系统液态玻璃（macOS 26 起）
+    private var frostedView: NSView!  // 磨砂：系统毛玻璃
     private var statusItem: NSStatusItem!
     private var statusLine: NSMenuItem?
     private var server: Process?
@@ -130,13 +132,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         window.setFrameAutosaveName("NianNianMain")
         if !window.setFrameUsingName("NianNianMain") { window.center() }
 
-        // 系统原生毛玻璃：透出桌面的颜色
-        let glass = NSVisualEffectView(frame: frame)
-        glass.material = .sidebar
-        glass.blendingMode = .behindWindow
-        glass.state = .active
-        glass.autoresizingMask = [.width, .height]
-        window.contentView = glass
+        // 窗口本身不铺底色，底下是系统的玻璃，透出桌面。两种背景都先放好，按设置显示其中一种
+        window.isOpaque = false
+        window.backgroundColor = .clear
+        let root = NSView(frame: frame)
+        root.autoresizingMask = [.width, .height]
+        window.contentView = root
+        addBackdrops(to: root)
 
         let config = WKWebViewConfiguration()
         if ProcessInfo.processInfo.environment["NIANNIAN_DEBUG"] != nil {
@@ -149,9 +151,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         if #available(macOS 12.0, *) { webView.underPageBackgroundColor = .clear }
         webView.navigationDelegate = self
         webView.uiDelegate = self
-        glass.addSubview(webView)
+        root.addSubview(webView)
         webView.loadHTMLString(Self.page(t("starting"), detail: ""), baseURL: nil)
         if show { window.makeKeyAndOrderFront(nil) }
+    }
+
+    private func addBackdrops(to root: NSView) {
+        let blur = NSVisualEffectView(frame: root.bounds)
+        blur.material = .sidebar
+        blur.blendingMode = .behindWindow
+        blur.state = .active
+        frostedView = blur
+        if #available(macOS 26.0, *) {
+            // 用带模糊的 .regular：.clear 更透，但后面窗口里的字会和界面的字叠在一起，深色壁纸上黑字也看不见
+            let glass = NSGlassEffectView(frame: root.bounds)
+            glass.style = .regular
+            glass.cornerRadius = 16
+            glass.tintColor = NSColor(white: 1, alpha: 0.28)
+            clearView = glass
+        }
+        for view in [blur, clearView].compactMap({ $0 }) {
+            view.autoresizingMask = [.width, .height]
+            root.addSubview(view)
+        }
+        setClear(UserDefaults.standard.object(forKey: "clearBackground") as? Bool ?? true)
+    }
+
+    /// 设置里选的窗口背景：透明 / 磨砂。记在本地，下次启动、服务还没起来时也是对的。更早的系统没有液态玻璃，两种都用毛玻璃
+    private func setClear(_ clear: Bool) {
+        UserDefaults.standard.set(clear, forKey: "clearBackground")
+        clearView?.isHidden = !clear
+        frostedView.isHidden = clear && clearView != nil
     }
 
     @objc private func showWindow() {
@@ -276,10 +306,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
     // MARK: 内置服务
 
+    /// 预览版（build.sh 的 PREVIEW=1）：单独的数据目录 + 离线演示，不碰正式版的数据，也不登记开机自启
+    private static let preview = Bundle.main.object(forInfoDictionaryKey: "LoveoPreview") as? Bool ?? false
+
+    private static func serverArgs(_ script: String) -> [String] {
+        guard preview else { return [script, "--desktop", "mac"] }
+        let home = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/loveo-preview")
+        return [script, "--desktop", "mac", "--demo", "--home", home.path]
+    }
+
     private static func logURL() -> URL {
         let dir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs")
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir.appendingPathComponent("loveo.log")
+        return dir.appendingPathComponent(preview ? "loveo-preview.log" : "loveo.log")
     }
 
     private func startServer() {
@@ -290,11 +329,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         let p = Process()
         if FileManager.default.isExecutableFile(atPath: bundledNode.path) {
             p.executableURL = bundledNode
-            p.arguments = [script.path, "--desktop", "mac"]
+            p.arguments = Self.serverArgs(script.path)
         } else {
             // 开发时没有内置 node：用系统里的
             p.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-            p.arguments = ["node", script.path, "--desktop", "mac"]
+            p.arguments = ["node"] + Self.serverArgs(script.path)
             var env = ProcessInfo.processInfo.environment
             env["PATH"] = [env["PATH"] ?? "", "/opt/homebrew/bin", "/usr/local/bin"].joined(separator: ":")
             p.environment = env
@@ -373,6 +412,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         let expired = s["expired"] as? Bool ?? false
         let paused = s["paused"] as? Bool ?? false
         if let next = s["text"] as? [String: Any] { applyText(next) }
+        if let clear = s["clear"] as? Bool { setClear(clear) }
         let line = online ? t("online")
             : paused ? t("paused")
             : expired ? t("expired")
@@ -403,6 +443,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     }
 
     private func setLoginItem(_ on: Bool) {
+        if Self.preview { return }
         guard #available(macOS 13.0, *) else { return }
         let svc = SMAppService.mainApp
         do {

@@ -13,8 +13,8 @@
 
 | 系统 | 下载 | 说明 |
 |---|---|---|
-| macOS 12+ | `loveo-<版本>-mac-arm64.dmg`（Apple 芯片）/ `mac-x86_64.dmg`（Intel） | 拖进「应用程序」。原生窗口用系统毛玻璃，关掉窗口后留在菜单栏 |
-| Windows 10 / 11 | `loveo-<版本>-windows-x64.zip` | 解压后双击 `loveo.exe`。Windows 11 上用 Mica 毛玻璃，关掉窗口后留在托盘 |
+| macOS 12+ | `loveo-<版本>-mac-arm64.dmg`（Apple 芯片）/ `mac-x86_64.dmg`（Intel） | 拖进「应用程序」。原生窗口，背景透出桌面（设置里可选透明或磨砂），关掉窗口后留在菜单栏 |
+| Windows 10 / 11 | `loveo-<版本>-windows-x64.zip` | 解压后双击 `loveo.exe`。Windows 11 上背景透出桌面（设置里可选透明或磨砂），关掉窗口后留在托盘 |
 
 都在 [Releases](https://github.com/GofllowAi/loveo-wechat/releases) 页。安装包由 GitHub Actions 自动打包（推送 `v*` 标签时，见 `.github/workflows/desktop.yml`）。自己打包：
 

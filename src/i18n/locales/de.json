@@ -895,5 +895,10 @@
  "TA 以前不发表情包": "Hat früher keine Sticker geschickt",
  "聊天记录里看不出 TA 多常发，先按大约每回你 {n} 次发一次": "Der Chatverlauf zeigt nicht, wie oft; vorerst etwa bei jeder {n}. Antwort",
  "聊天记录不多，先按大约每回你 {n} 次发一次": "Es gibt wenig Chatverlauf; vorerst etwa bei jeder {n}. Antwort",
- "大约每回你 {n} 次发一次": "Etwa bei jeder {n}. Antwort"
+ "大约每回你 {n} 次发一次": "Etwa bei jeder {n}. Antwort",
+ "外观": "Darstellung",
+ "窗口背景": "Fensterhintergrund",
+ "透明": "Transparent",
+ "磨砂": "Milchglas",
+ "透明能看到后面的桌面；磨砂只透出一点桌面的颜色，字更清楚。": "Bei „Transparent“ ist der Schreibtisch dahinter zu sehen. „Milchglas“ lässt nur etwas von seiner Farbe durch, Text ist besser lesbar."
 }

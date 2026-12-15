@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- loveo · Windows 桌面版：WinForms + WebView2 外壳，Windows 11 上用系统的 Mica 毛玻璃 -->
+  <!-- loveo · Windows 桌面版：WinForms + WebView2 外壳，Windows 11 上窗口底下是系统的玻璃（亚克力 / Mica） -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>

@@ -1,5 +1,5 @@
 // loveo · Windows 桌面版
-// 原生窗口（Windows 11 上是系统的 Mica 毛玻璃）里放设置台；内置的 Node 服务在后台跑，负责微信收发。
+// 原生窗口（Windows 11 上底下是系统的玻璃，透出桌面；设置里可选透明或磨砂）里放设置台；内置的 Node 服务在后台跑，负责微信收发。
 // 关掉窗口不会退出：loveo 留在任务栏右下角的托盘里，TA 继续在微信里回消息。
 // 想让 TA 一直在线：连上微信后开机自动启动（在后台运行，不弹窗口），连着微信时不让电脑自动睡眠；
 // 微信登录失效时在托盘弹提醒。这些开关在设置台「设置 → 在这台电脑上运行」里。
@@ -111,7 +111,8 @@ sealed class MainForm : Form
     Process? server;
     bool quitting;
     int restarts;
-    bool mica;
+    readonly bool glass; // 系统能给窗口铺玻璃
+    bool clear;          // 设置里选的窗口背景：透明（亚克力）/ 磨砂（Mica）
 
     public MainForm(bool background)
     {
@@ -124,14 +125,14 @@ sealed class MainForm : Form
         MinimumSize = new Size(880, 600);
         StartPosition = FormStartPosition.CenterScreen;
         Directory.CreateDirectory(dataDir);
-        // Windows 11 22H2（22621）起支持 Mica；更早的系统用浅灰色实底
-        mica = Environment.OSVersion.Version.Build >= 22621;
-        BackColor = mica ? Color.Black : Color.FromArgb(243, 243, 245);
+        // Windows 11 22H2（22621）起能给窗口铺系统的玻璃；更早的系统用浅灰色实底
+        glass = Environment.OSVersion.Version.Build >= 22621;
+        clear = glass && !File.Exists(FrostedMark);
+        BackColor = glass ? Color.Black : Color.FromArgb(243, 243, 245);
         Controls.Add(web);
         BuildTray();
         Load += async (_, _) =>
         {
-            if (mica) ApplyMica();
             await InitWeb();
             StartServer();
         };
@@ -151,14 +152,40 @@ sealed class MainForm : Form
     [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
     [DllImport("dwmapi.dll")] static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref MARGINS margins);
 
-    void ApplyMica()
+    // 窗口句柄重建后（比如开机自启时先藏着、再放回任务栏）这些设置会丢，所以每次都重新铺
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        if (glass) ApplyBackdrop();
+    }
+
+    void ApplyBackdrop()
     {
         int light = 0; // 白色主题
         DwmSetWindowAttribute(Handle, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, ref light, sizeof(int));
         var margins = new MARGINS { Left = -1, Right = -1, Top = -1, Bottom = -1 };
         DwmExtendFrameIntoClientArea(Handle, ref margins);
-        int backdrop = 2; // DWMSBT_MAINWINDOW = Mica
+        // 透明用 3 = DWMSBT_TRANSIENTWINDOW（亚克力）：透出窗口后面的画面；磨砂用 2 = DWMSBT_MAINWINDOW（Mica）：只取一点壁纸的颜色
+        int backdrop = clear ? 3 : 2;
         DwmSetWindowAttribute(Handle, 38 /* DWMWA_SYSTEMBACKDROP_TYPE */, ref backdrop, sizeof(int));
+    }
+
+    // 设置里换了窗口背景。选了磨砂就在本地留个记号，下次启动、服务还没起来时也是对的
+    string FrostedMark => Path.Combine(dataDir, "frosted-background");
+    void SetClear(bool on)
+    {
+        if (!glass || on == clear) return;
+        clear = on;
+        try { if (on) File.Delete(FrostedMark); else File.WriteAllText(FrostedMark, ""); } catch { }
+        ApplyBackdrop();
+    }
+
+    // 点到别的窗口时，系统会把亚克力换成实色。告诉它窗口一直是激活状态，背景就一直透明（和 Mac 版一样）
+    protected override void WndProc(ref Message m)
+    {
+        const int WM_NCACTIVATE = 0x0086;
+        if (clear && m.Msg == WM_NCACTIVATE) m.WParam = (IntPtr)1;
+        base.WndProc(ref m);
     }
 
     // ---------- 网页 ----------
@@ -166,7 +193,7 @@ sealed class MainForm : Form
     {
         var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(dataDir, "WebView2"));
         await web.EnsureCoreWebView2Async(env);
-        if (mica) web.DefaultBackgroundColor = Color.Transparent; // 网页背景透明，透出 Mica
+        if (glass) web.DefaultBackgroundColor = Color.Transparent; // 网页背景透明，透出底下的玻璃
         var settings = web.CoreWebView2.Settings;
         settings.AreDevToolsEnabled = Environment.GetEnvironmentVariable("NIANNIAN_DEBUG") != null;
         settings.IsStatusBarEnabled = false;
@@ -230,7 +257,7 @@ sealed class MainForm : Form
                     var changed = r.TryGetProperty("text", out var t) && t.ValueKind == JsonValueKind.Object && UiText.Update(t);
                     var st = new DesktopState(
                         Flag(r, "online", false), Flag(r, "loggedIn", false), Flag(r, "expired", false), Flag(r, "paused", false),
-                        Flag(r, "autoStart", true), Flag(r, "keepAwake", true),
+                        Flag(r, "autoStart", true), Flag(r, "keepAwake", true), Flag(r, "clear", true),
                         r.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String ? n.GetString() ?? "" : "");
                     BeginInvoke(() => { if (changed) ApplyText(); ApplyState(st); });
                 }
@@ -241,7 +268,7 @@ sealed class MainForm : Form
             try
             {
                 using var doc = JsonDocument.Parse(e.Data[prefix.Length..]);
-                var url = doc.RootElement.GetProperty("url").GetString() + (mica ? "?desktop=win" : "");
+                var url = doc.RootElement.GetProperty("url").GetString() + (glass ? "?desktop=win" : "");
                 BeginInvoke(() => web.CoreWebView2.Navigate(url));
             }
             catch { }
@@ -334,13 +361,14 @@ sealed class MainForm : Form
         quitItem.Text = UiText.Get("quit");
     }
 
-    record DesktopState(bool Online, bool LoggedIn, bool Expired, bool Paused, bool AutoStart, bool KeepAwake, string Name);
+    record DesktopState(bool Online, bool LoggedIn, bool Expired, bool Paused, bool AutoStart, bool KeepAwake, bool Clear, string Name);
 
     static bool Flag(JsonElement r, string key, bool fallback) =>
         r.TryGetProperty(key, out var v) && (v.ValueKind == JsonValueKind.True || v.ValueKind == JsonValueKind.False) ? v.GetBoolean() : fallback;
 
     void ApplyState(DesktopState s)
     {
+        SetClear(s.Clear);
         // 名字已经由服务填进文字里了
         var text = UiText.Get(s.Online ? "online"
             : s.Paused ? "paused"

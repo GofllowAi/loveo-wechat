@@ -445,7 +445,7 @@
     .tabs { display: flex; overflow-x: auto; flex-wrap: nowrap; }
   }
 
-  /* 桌面版：窗口本身就是系统毛玻璃（macOS 的 NSVisualEffectView / Windows 11 的 Mica），网页背景透明 */
+  /* 桌面版：窗口本身就是系统毛玻璃（macOS 的液态玻璃 / Windows 11 的亚克力），网页背景透明 */
   html.desktop body { background: transparent; }
   html.desktop .wallpaper { display: none; }
   html.desktop .app { padding: 0 12px 12px 0; gap: 4px; }
@@ -685,6 +685,92 @@
   @keyframes stPop { from { opacity: 0; transform: scale(.94); } }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  /* ============ 液态玻璃（WebGL 折射） ============
+     背景纯白；内容卡片是白卡片。按钮、分段控件、开关、侧栏选中块、试聊的标题条和输入框是玻璃：
+     每个玻璃控件底下垫一块画布（.lg-cv，在控件文字下面），由页面最后的脚本画。脚本跑不起来（没有 WebGL）时不加 lg-on，下面带 lg-on 的样式都不生效。 */
+  body, html.desktop body { background: #fff; }
+  .wallpaper { display: none; }
+  .glass { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1); }
+  .sidebar.glass, html.desktop .sidebar { background: transparent; box-shadow: none; }
+  html.desktop .main, html.desktop-win .main { background: #fff; border: 0; box-shadow: none; }
+  .toast.glass, .popover.glass, .tabbar.glass { background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: 0 0 0 .5px rgba(0, 0, 0, .14), inset 0 0 0 1px rgba(255, 255, 255, .9); }
+  .st-pop { border: 0; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .14), inset 0 0 0 1px rgba(255, 255, 255, .9); }
+  .appicon { filter: none; }
+  .avatar, .tile, .qr, .b.them, .prov { box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1); border-color: transparent; }
+  .prov.sel { box-shadow: 0 0 0 1.5px var(--ink); }
+  .prov:focus-visible { box-shadow: var(--ring); }
+  .lab-card { box-shadow: none; }
+  .topbar, html.desktop .topbar { background: rgba(255, 255, 255, .8); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+  .panel-head.spread { margin: 14px 0 12px; }
+  #memSearch, #modelPopSearch { border: 1px solid transparent; background: var(--fill); outline: none; }
+  #memSearch:focus, #modelPopSearch:focus { background: #fff; border-color: rgba(0, 0, 0, .12); }
+  .b.them.was, .rh-col.real .b { box-shadow: none; }
+  /* TA 的气泡用浅灰底：白底白气泡从玻璃底下滑过时看不出弯折 */
+  .chat .b.them { background: #f0f0f3; box-shadow: none; }
+  .nav-item:hover, .me-card:hover, .lang-pick select:hover { background: rgba(0, 0, 0, .04); }
+  .nav-item.active:hover { background: transparent; }
+  .chip { background: var(--fill); border-color: transparent; box-shadow: none; }
+  .st { background: var(--fill2); }
+
+  /* ============ 桌面版的窗口背景 ============
+     窗口底下是系统的玻璃（见 desktop/ 里的外壳），页面不铺底色，卡片是半透明的白。设置里可以选：
+     bg-clear 透明：透出后面的桌面，没有底板，内容一直滚到窗口边；
+     bg-frosted 磨砂：只透出一点桌面的颜色，右边内容区铺一块半透明的白板。 */
+  html.desktop body { background: transparent; }
+  html.desktop .glass { background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .07), inset 0 0 0 .75px rgba(255, 255, 255, .7); }
+  html.desktop .sidebar.glass { background: transparent; box-shadow: none; }
+  html.desktop .toast.glass, html.desktop .popover.glass { background: rgba(255, 255, 255, .78); }
+  html.desktop .chat .b.them { background: rgba(255, 255, 255, .78); }
+
+  html.bg-frosted .main { background: rgba(255, 255, 255, .5); border: 1px solid rgba(255, 255, 255, .85); }
+  html.bg-frosted.desktop-win .main { background: rgba(255, 255, 255, .62); }
+  html.bg-frosted .topbar { background: rgba(252, 252, 253, .78); }
+
+  html.bg-clear { --text2: rgba(0, 0, 0, .68); --text3: rgba(0, 0, 0, .54); }
+  html.bg-clear .glass { background: rgba(255, 255, 255, .46); }
+  html.bg-clear .app { padding: 0; }
+  html.bg-clear .sidebar { margin-bottom: 12px; }
+  html.bg-clear.desktop-win .sidebar { margin-top: 8px; }
+  html.bg-clear .main { background: transparent; border-radius: 0; }
+  /* 顶栏下缘和两头渐隐，不留方块的边 */
+  html.bg-clear .topbar { background: rgba(255, 255, 255, .35); border-bottom: 0; height: 54px; margin-bottom: -54px;
+    mask-image: linear-gradient(#000 60%, transparent), linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); mask-composite: intersect; }
+
+  .lg-host { isolation: isolate; }
+  html.lg-on .btn, html.lg-on .send { position: relative; }
+  /* 玻璃画布比控件大一圈（留给水滴），别让它把页面撑出横向滚动 */
+  html.lg-on .main { overflow-x: clip; }
+  .lg-cv { position: absolute; z-index: -1; pointer-events: none; display: block; }
+  html:not(.lg-on) .lg-cv, html:not(.lg-on) .lg-ind, html:not(.lg-on) .lg-knob { display: none; }
+  html.lg-on .btn, html.lg-on .btn:hover, html.lg-on .btn.glassy, html.lg-on .btn.glassy:hover, html.lg-on .send {
+    background: transparent; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; transition: opacity .15s; }
+  html.lg-on .btn:focus-visible, html.lg-on .send:focus-visible { box-shadow: var(--ring); }
+  html.lg-on .nav-pill, html.lg-on .tab-pill, html.lg-on .seg-thumb { display: none; }
+  html.lg-on .seg { background: transparent; padding: 4px; border-radius: 999px; gap: 0; }
+  html.lg-on .seg span { border-radius: 999px; padding: 7px 15px; }
+  html.lg-on .seg input:checked + span { background: transparent; box-shadow: none; }
+  .lg-ind { position: absolute; z-index: 0; left: 0; top: 0; background: rgba(120, 120, 128, .12); border-radius: 999px; pointer-events: none; }
+  /* 开关 64×30，圆钮是横着的胶囊 */
+  html.lg-on .switch { width: 64px; height: 30px; }
+  html.lg-on .switch.sm { width: 48px; height: 23px; }
+  html.lg-on .switch span { background: transparent !important; }
+  html.lg-on .switch span::after { display: none; }
+  .lg-knob { position: absolute; z-index: 1; left: 0; top: 0; background: #fff; border-radius: 999px; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06); pointer-events: none; }
+  /* 试聊：聊天占满整张卡片，标题条和输入框浮在上面，气泡从玻璃底下滑过 */
+  html.lg-on .trycard .card-head { position: absolute; z-index: 2; left: 12px; right: 12px; top: 12px; height: 52px; padding: 0 14px 0 20px; align-items: center; }
+  html.lg-on .trycard .card-head .mini { color: var(--text); }
+  html.lg-on .trycard .chat { height: calc(min(560px, calc(100dvh - 250px)) + 100px); padding: 74px 14px 76px; }
+  html.lg-on #tryForm { position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 12px; padding: 0; border-top: 0; gap: 8px; }
+  html.lg-on #tryInput, html.lg-on #tryInput:focus { height: 50px; background: transparent; border: 0; box-shadow: none; padding: 0 20px; border-radius: 999px; }
+  html.lg-on #tryForm .send { width: 50px; height: 50px; }
+  /* 窄窗口：TA 页那一列不许被标签条撑宽；标签条放得下就一行，放不下（字长的语言）就换行，玻璃跟着变高 */
+  .ta-main { min-width: 0; }
+  @media (max-width: 760px) {
+    html.lg-on .tabs { display: inline-flex; max-width: 100%; overflow: visible; flex-wrap: wrap; }
+    html.lg-on .tabs span { padding: 7px 12px; }
   }
 </style>
 </head>
@@ -1011,6 +1097,12 @@
         <div class="group glass">
           <div class="setting"><div class="setting-head"><span class="k">界面语言</span><select id="setLang" aria-label="Language / 语言"></select></div><small>设置台、微信里指令的回复和桌面版菜单都用这个语言。TA 说话用的还是聊天记录里的语言。</small></div>
         </div>
+        <div id="lookGroup" hidden>
+          <div class="group-title">外观</div>
+          <div class="group glass">
+            <div class="setting"><div class="setting-head"><span class="k">窗口背景</span><div class="seg" id="setBackground" role="radiogroup" aria-label="窗口背景"></div></div><small>透明能看到后面的桌面；磨砂只透出一点桌面的颜色，字更清楚。</small></div>
+          </div>
+        </div>
         <div class="group-title">时间</div>
         <div class="group glass">
           <div class="setting"><div class="setting-head"><span class="k">所在地区</span><select id="setZone" aria-label="所在地区"></select></div><small id="noteZone"></small></div>
@@ -1105,6 +1197,13 @@ const $ = (id) => document.getElementById(id);
 const key = new URLSearchParams(location.search).get("key");
 const desktopShell = new URLSearchParams(location.search).get("desktop");
 if (desktopShell) document.documentElement.classList.add("desktop", `desktop-${desktopShell}`);
+/** 桌面版窗口背景：clear 透明 / frosted 磨砂。服务端在页面里放好了当前的选择（window.LOVEO_BG），一打开就是对的。 */
+function applyBackground(v) {
+  if (!desktopShell) return;
+  document.documentElement.classList.toggle("bg-frosted", v === "frosted");
+  document.documentElement.classList.toggle("bg-clear", v !== "frosted");
+}
+applyBackground(window.LOVEO_BG);
 if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) document.documentElement.classList.add("is-mac");
 const withKey = (p) => (key ? p + (p.includes("?") ? "&" : "?") + "key=" + encodeURIComponent(key) : p);
 async function api(path, { method = "GET", body, raw } = {}) {
@@ -3293,7 +3392,10 @@ function renderSettings() {
   const done = b.last ? (b.failed?.length ? T(" · 上次：{last}，{bad} 没备上，一小时后自动再试", { last: b.last, bad: b.failed.join(T("、")) }) : b.lastFiles >= b.clones ? T(" · 上次：{last}，{n} 个角色全部已备份", { last: b.last, n: b.lastFiles }) : T(" · 上次：{last}，{n}/{total} 个角色已备份", { last: b.last, n: b.lastFiles, total: b.clones })) : "";
   $("backupNote").textContent = b.enabled ? T("每天一次，保留最近 {keep} 天{1} · 在 {dir}", { keep: b.keep, "1": done, dir: b.dir }) : T("关着。打开后每天把每个角色完整备份一份。");
   $("btnExport").disabled = !S.clone || S.clone.kind === "preset";
-  $("desktopGroup").hidden = !desktopShell;
+  $("desktopGroup").hidden = $("lookGroup").hidden = !desktopShell;
+  const bg = S.settings.desktop.background;
+  applyBackground(bg);
+  if (segValue("background") !== bg) segInto("setBackground", "background", [["clear", T("透明")], ["frosted", T("磨砂")]], bg, saveBackground);
   $("setAutoStart").checked = S.settings.desktop.autoStart;
   $("setKeepAwake").checked = S.settings.desktop.keepAwake;
   renderZone();
@@ -3369,7 +3471,7 @@ let saveT = 0;
 function saveSettingsSoon() { clearTimeout(saveT); saveT = setTimeout(saveSettings, 380); }
 $("s5").addEventListener("change", (e) => {
   const t = e.target;
-  if (t.closest("#desktopGroup") || ["setBackup", "cloneFile"].includes(t.id)) return;
+  if (t.closest("#desktopGroup, #lookGroup") || ["setBackup", "cloneFile"].includes(t.id)) return;
   if (t.name === "schedule" && t.value === "custom") {
     if (!$("setWake").value.trim()) $("setWake").value = "08:00";
     if (!$("setSleep").value.trim()) $("setSleep").value = "00:30";
@@ -3397,6 +3499,11 @@ async function saveSettings() {
     render();
     toast(T("已保存，马上生效"));
   } catch (err) { toast(err.message, "err"); }
+}
+async function saveBackground(background) {
+  applyBackground(background); // 先换上，不等服务器
+  try { S = await api("/api/settings", { method: "POST", body: { desktop: { background } } }); render(); toast(T("已保存")); }
+  catch (err) { render(); toast(err.message, "err"); }
 }
 for (const [id, key] of [["setAutoStart", "autoStart"], ["setKeepAwake", "keepAwake"]]) {
   $(id).onchange = async () => {
@@ -3491,6 +3598,426 @@ refresh().then(() => {
   go(VIEWS.some((v) => v.id === fromHash) ? fromHash : defaultView());
   connect();
 }).catch((err) => { document.body.classList.remove("booting"); $("page").prepend(el("div", "banner glass", T("连不上 loveo 服务：{message}", { message: err.message }))); });
+</script>
+<script>
+// ---------------- 液态玻璃 ----------------
+// 仿 iOS 26 的液态玻璃：WebGL 着色器算真折射，弹簧管动画。
+// 每个玻璃控件里垫一块画布（在文字下面），所有控件共用一个 WebGL 画好再拷过去。
+// 玻璃外面输出透明；玻璃里折射的是控件底下真实的东西（开关的底色、试聊的气泡）。
+// 不要黑色阴影，形状靠一圈细亮边加细暗边勾出来，玻璃中间像透镜一样把底下的东西放大一点，彩边收得很细。
+(() => {
+  const root = document.documentElement;
+  const CLEAR = root.classList.contains("desktop"); // 桌面版窗口透出桌面：玻璃本身也输出半透明，不再当底下是白纸
+  const gc = document.createElement("canvas"); gc.width = gc.height = 8;
+  let gl = null;
+  try { gl = gc.getContext("webgl", { antialias: false, premultipliedAlpha: false, alpha: true }); } catch {}
+  if (!gl) return;
+
+  /* ---------- shader ---------- */
+  const vs = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
+  const fs = `precision highp float;
+uniform vec2 R;uniform float D;uniform sampler2D T;uniform vec2 TS;uniform float B;uniform float V;
+uniform vec4 S[8];uniform vec4 Q[8];uniform vec4 C[8];uniform int N;uniform float K;
+float sdb(vec2 p,vec4 s,float r){vec2 q=abs(p-s.xy)-s.zw+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+float field(vec2 p){float d=1e5;for(int i=0;i<8;i++){if(i>=N)break;float r=min(Q[i].x,min(S[i].z,S[i].w));d=smin(d,sdb(p,S[i],r),K);}return d;}
+vec4 tx(vec2 p){return texture2D(T,clamp(p/TS,0.,1.));}
+vec3 bg(vec2 p){vec4 t=tx(p);return t.rgb+(1.-t.a);}
+vec4 over(vec4 u,vec3 c,float a){return u*(1.-a)+vec4(c*a,a);}
+void clear_(vec2 p){
+vec4 o=tx(p)*B;
+if(N>0){
+float d=field(p);
+if(d<1.5){
+float best=1e5;vec4 s=S[0];vec4 q=Q[0];vec4 c=C[0];
+for(int i=0;i<8;i++){if(i>=N)break;float r=min(Q[i].x,min(S[i].z,S[i].w));float di=sdb(p,S[i],r);if(di<best){best=di;s=S[i];q=Q[i];c=C[i];}}
+float e=.75;
+vec2 g=vec2(field(p+vec2(e,0.))-field(p-vec2(e,0.)),field(p+vec2(0.,e))-field(p-vec2(0.,e)));g/=max(length(g),1e-4);
+float w=clamp(min(s.z,s.w)*.8,3.,18.);
+float t=clamp(-d/w,0.,1.);float bend=pow(1.-t,2.2);
+vec2 zo=(s.xy-p)*(q.w+.12),eo=-g*bend*w*1.5;
+vec4 r0=tx(p+zo+eo),g0=tx(p+zo+eo*1.04),b0=tx(p+zo+eo*1.08);
+vec4 u=vec4(r0.r,g0.g,b0.b,max(r0.a,max(g0.a,b0.a)));
+u*=1.-min(1.,q.z*1.15)*smoothstep(.0,.6,t);
+u=over(u,c.rgb,c.a);
+u=over(u,vec3(1.),(1.-c.a)*max(.3,q.z*.6*smoothstep(0.,.75,t)));
+vec2 L=normalize(vec2(-.6,-.8));float rim=pow(1.-t,4.);
+float lit=pow(max(dot(g,L),0.),2.),shd=pow(max(dot(g,-L),0.),2.);
+u=over(u,vec3(1.),clamp(lit*rim*.8+shd*rim*.4+(1.-smoothstep(0.,1.,abs(d+.7)))*.45,0.,1.));
+u=over(u,vec3(0.),(1.-smoothstep(0.,1.1,abs(d+.3)))*(.05+.07*shd));
+float a=1.-smoothstep(-.6,.5,d);
+o=mix(o,u,a);
+o=over(o,vec3(0.),(1.-smoothstep(0.,1.,abs(d-.4)))*(.07+.07*shd)*(1.-a));}}
+gl_FragColor=vec4(clamp(o.rgb/max(o.a,.001),0.,1.),o.a);}
+void main(){
+vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/D;
+if(V>.5){clear_(p);return;}
+vec3 col=B>.5?bg(p):vec3(1.);float A=tx(p).a*B;
+if(N>0){
+float d=field(p);
+if(d<1.5){
+float best=1e5;vec4 s=S[0];vec4 q=Q[0];vec4 c=C[0];
+for(int i=0;i<8;i++){if(i>=N)break;float r=min(Q[i].x,min(S[i].z,S[i].w));float di=sdb(p,S[i],r);if(di<best){best=di;s=S[i];q=Q[i];c=C[i];}}
+float e=.75;
+vec2 g=vec2(field(p+vec2(e,0.))-field(p-vec2(e,0.)),field(p+vec2(0.,e))-field(p-vec2(0.,e)));g/=max(length(g),1e-4);
+float w=clamp(min(s.z,s.w)*.8,3.,18.);
+float t=clamp(-d/w,0.,1.);float bend=pow(1.-t,2.2);
+vec2 zo=(s.xy-p)*(q.w+.12),eo=-g*bend*w*1.5,off=zo+eo;
+vec3 rc;
+if(q.y>.5){vec3 acc=bg(p+off);for(int k=0;k<8;k++){float a=float(k)*.7854;acc+=bg(p+off+vec2(cos(a),sin(a))*q.y);}rc=acc/9.;}
+else{rc=vec3(bg(p+off).r,bg(p+zo+eo*1.04).g,bg(p+zo+eo*1.08).b);}
+rc=mix(rc,c.rgb,c.a);
+rc=mix(rc,vec3(1.),max(.1,q.z*smoothstep(0.,.75,t)));
+vec2 L=normalize(vec2(-.6,-.8));float rim=pow(1.-t,4.);
+float lit=pow(max(dot(g,L),0.),2.),shd=pow(max(dot(g,-L),0.),2.);
+rc+=lit*rim*.8+shd*rim*.3;
+rc+=(1.-smoothstep(0.,1.,abs(d+.7)))*.3;
+rc-=(1.-smoothstep(0.,1.1,abs(d+.5)))*(.10+.10*shd)*(1.-c.a*.6);
+float a=1.-smoothstep(-.6,.5,d);
+float ln=(1.-smoothstep(0.,1.,abs(d-.4)))*(.07+.07*shd)*(1.-a);
+col=mix(col,rc,a)-ln;A=1.-(1.-A)*(1.-a)*(1.-ln);}}
+gl_FragColor=vec4(clamp((col-(1.-A))/max(A,.001),0.,1.),A);}`;
+  let U = {};
+  try {
+    const mkS = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, mkS(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, mkS(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(pr, 0, "a"); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    for (const n of ["R", "D", "T", "TS", "B", "S", "Q", "C", "N", "K", "V"]) U[n] = gl.getUniformLocation(pr, n);
+    gl.uniform1i(U.T, 0); gl.uniform1f(U.V, CLEAR ? 1 : 0);
+  } catch (err) { console.warn("液态玻璃没开：", err); return; }
+  const AS = new Float32Array(32), AQ = new Float32Array(32), AC = new Float32Array(32);
+  const blank = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, blank); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  const texParams = () => {
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  };
+  texParams();
+
+  /* ---------- helpers ---------- */
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  class Sp {
+    constructor(v, k = 180, c = 16) { this.v = this.t = v; this.vel = 0; this.k = k; this.c = c; }
+    step(dt) { if (still.matches) { this.v = this.t; this.vel = 0; return; } const h = dt / 4; for (let i = 0; i < 4; i++) { this.vel += (-this.k * (this.v - this.t) - this.c * this.vel) * h; this.v += this.vel * h; } }
+    get m() { return Math.abs(this.v - this.t) > .0005 || Math.abs(this.vel) > .0005; }
+  }
+  const lerp = (a, b, t) => a + (b - a) * t, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  const box = (x, y, w, h, r, o = {}) => ({ x, y, w, h, r, ...o });
+  const DARK = [.11, .11, .12, .88]; // 深色玻璃（主按钮、发送）
+  const M = 24;                       // 画布比控件四周各大一圈，留给水滴
+  const DPR = () => Math.min(devicePixelRatio || 1, 2);
+  if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { r = Math.min(Array.isArray(r) ? r[0] : r, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
+
+  /* ---------- 每个玻璃控件 ---------- */
+  const hosts = new Map();
+  let running = false, idle = 0, last = 0;
+  function kick() { idle = 0; if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+  const ro = new ResizeObserver((es) => { for (const e of es) { const h = hosts.get(e.target); if (h) h.sized = false; } kick(); });
+  const io = new IntersectionObserver((es) => { for (const e of es) { const h = hosts.get(e.target); if (h) { h.vis = e.isIntersecting; h.dirty = true; } } kick(); });
+  function attach(h) {
+    if (h.cv.parentNode !== h.el) h.el.prepend(h.cv);
+    for (const p of h.parts) if (p.parentNode !== h.el) h.el.append(p);
+  }
+  function mount(el, make) {
+    el.classList.add("lg-host");
+    const cv = document.createElement("canvas"); cv.className = "lg-cv"; cv.setAttribute("aria-hidden", "true");
+    const h = { el, cv, ctx: cv.getContext("2d"), w: 0, h: 0, vis: false, dirty: true, sceneDirty: true, sized: false, snap: true, tex: null, scv: null, TS: [1, 1], parts: [] };
+    h.api = make(el, h);
+    if (!h.api) return;
+    hosts.set(el, h); attach(h); ro.observe(el); io.observe(el);
+  }
+  function unmount(h) { ro.unobserve(h.el); io.unobserve(h.el); if (h.tex) gl.deleteTexture(h.tex); hosts.delete(h.el); }
+  function size(h) {
+    const w = h.el.offsetWidth, hh = h.el.offsetHeight, d = DPR(), cw = w + 2 * M, ch = hh + 2 * M;
+    if (!h.w && w) h.snap = true;
+    h.w = w; h.h = hh; h.sized = true; h.dirty = h.sceneDirty = true;
+    h.cv.style.cssText = `left:${-M - h.el.clientLeft}px;top:${-M - h.el.clientTop}px;width:${cw}px;height:${ch}px`;
+    h.cv.width = Math.round(cw * d); h.cv.height = Math.round(ch * d);
+    if (h.api.chat) holes();
+  }
+  function upScene(h) {
+    h.sceneDirty = false;
+    if (!h.api.scene) return;
+    const d = DPR(), cw = h.w + 2 * M, ch = h.h + 2 * M, s = h.scv || (h.scv = document.createElement("canvas"));
+    s.width = Math.round(cw * d); s.height = Math.round(ch * d);
+    const x = s.getContext("2d"); x.setTransform(d, 0, 0, d, M * d, M * d);
+    h.api.scene(x, h.w, h.h);
+    if (!h.tex) h.tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, h.tex);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, s);
+    texParams();
+    h.TS = [cw, ch];
+  }
+  function draw(h, r) {
+    const pw = h.cv.width, ph = h.cv.height;
+    if (!pw || !ph) return;
+    if (gc.width < pw || gc.height < ph) { gc.width = Math.max(gc.width, pw); gc.height = Math.max(gc.height, ph); }
+    gl.viewport(0, 0, pw, ph); gl.activeTexture(gl.TEXTURE0);
+    const scene = h.api.scene && h.tex;
+    gl.bindTexture(gl.TEXTURE_2D, scene ? h.tex : blank);
+    const s = (r.s || []).slice(0, 8); AS.fill(0); AQ.fill(0); AC.fill(0);
+    s.forEach((e, i) => { AS.set([e.x + M, e.y + M, Math.max(e.w, .01) / 2, Math.max(e.h, .01) / 2], i * 4); AQ.set([e.r, e.b || 0, e.f || 0, e.m || 0], i * 4); if (e.t) AC.set(e.t, i * 4); });
+    gl.uniform2f(U.R, pw, ph); gl.uniform1f(U.D, pw / (h.w + 2 * M));
+    gl.uniform2f(U.TS, scene ? h.TS[0] : 1, scene ? h.TS[1] : 1); gl.uniform1f(U.B, h.api.showScene ? 1 : 0);
+    gl.uniform4fv(U.S, AS); gl.uniform4fv(U.Q, AQ); gl.uniform4fv(U.C, AC); gl.uniform1i(U.N, s.length); gl.uniform1f(U.K, Math.max(r.K || 1, .01));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    h.ctx.clearRect(0, 0, pw, ph);
+    h.ctx.drawImage(gc, 0, gc.height - ph, pw, ph, 0, 0, pw, ph);
+  }
+  const press = (el, p, lo = .9) => {
+    el.addEventListener("pointerdown", () => { if (!el.disabled) { p.t = lo; kick(); } });
+    for (const v of ["pointerup", "pointerleave", "pointercancel"]) el.addEventListener(v, () => { p.t = 1; kick(); });
+  };
+  /** 一排选项里，选中块按（带小数的）序号落在哪：两项之间插值，两头往外推，弹簧冲过头时也跟着走。 */
+  function slot(items, v, host) {
+    const n = items.length, i0 = cl(Math.floor(v), 0, Math.max(n - 2, 0)), i1 = Math.min(i0 + 1, n - 1), f = n > 1 ? v - i0 : 0;
+    const R = (b) => [b.offsetLeft + b.offsetWidth / 2 + host.clientLeft, b.offsetTop + b.offsetHeight / 2 + host.clientTop, b.offsetWidth, b.offsetHeight];
+    const a = R(items[i0]), b = R(items[i1]);
+    return a.map((x, k) => lerp(x, b[k], f));
+  }
+
+  // 按钮：按下去缩一下再弹回来。黑色主按钮是深色玻璃，白色次按钮是透明玻璃。
+  const button = (round) => (el) => {
+    const p = new Sp(1, 420, 20), dark = round || !el.classList.contains("glassy");
+    press(el, p, round ? .85 : .9);
+    return {
+      update(dt, w, hh) {
+        p.step(dt);
+        el.style.transform = p.m || p.t !== 1 ? `scale(${p.v.toFixed(4)})` : "";
+        return { s: [box(w / 2, hh / 2, w, hh, hh / 2, dark ? { t: DARK } : {})], K: 1, anim: p.m, draw: false };
+      },
+    };
+  };
+
+  // 分段控件：整条是玻璃，换选项时一滴玻璃流过去
+  const seg = (el, h) => {
+    const ind = document.createElement("i"); ind.className = "lg-ind"; h.parts.push(ind);
+    const ix = new Sp(0, 200, 18), g = new Sp(0, 260, 22);
+    let sel = -1;
+    const labs = () => [...el.querySelectorAll(":scope > label")];
+    const cur = () => labs().findIndex((l) => l.querySelector("input")?.checked);
+    return {
+      poll: () => cur() !== sel,
+      update(dt, w, hh) {
+        const items = labs(), i = cur();
+        const s = [box(w / 2, hh / 2, w, hh, Math.min(hh / 2, 24))];
+        if (i < 0) { ind.style.display = "none"; sel = -1; return { s, K: 8, anim: false }; }
+        if (i !== sel) {
+          if (sel < 0 || h.snap) { ix.v = i; ix.vel = 0; }
+          else { g.t = 1; setTimeout(() => { g.t = 0; kick(); }, 220); }
+          ix.t = i; sel = i;
+        }
+        if (h.snap) { ix.v = ix.t; ix.vel = 0; g.v = g.t = 0; }
+        ix.step(dt); g.step(dt);
+        const [px, py, pw, ph] = slot(items, ix.v, el), k = 1 + Math.min(.45, Math.abs(ix.vel) * .12);
+        ind.style.display = "";
+        ind.style.width = `${pw * k}px`; ind.style.height = `${ph}px`;
+        ind.style.transform = `translate(${px - pw * k / 2 - el.clientLeft}px, ${py - ph / 2 - el.clientTop}px)`;
+        if (g.v > .01) s.push(box(px, py, lerp(pw, pw + 16, g.v), lerp(ph, ph + 20, g.v), 30, { m: .15 }));
+        return { s, K: 8, anim: ix.m || g.m };
+      },
+    };
+  };
+
+  // 侧栏（竖）和手机底部标签栏（横）的选中块：一块玻璃，换页面时像水滴一样流过去
+  const nav = (vertical) => (el, h) => {
+    const iv = new Sp(0, 200, 18), g = new Sp(0, 260, 22);
+    let sel = -1;
+    return {
+      update(dt, w, hh) {
+        const items = [...el.querySelectorAll(vertical ? ".nav-item" : ".tab")], i = items.findIndex((b) => b.classList.contains("active"));
+        if (i !== sel) h.dirty = true; // 第一次定下选中项时没有动画，也要补画一次
+        if (i < 0) { sel = -1; return { s: [], K: 8, anim: false }; }
+        if (i !== sel) {
+          if (sel < 0 || h.snap) { iv.v = i; iv.vel = 0; }
+          else { g.t = 1; setTimeout(() => { g.t = 0; kick(); }, 220); }
+          iv.t = i; sel = i;
+        }
+        if (h.snap) { iv.v = iv.t; iv.vel = 0; g.v = g.t = 0; }
+        iv.step(dt); g.step(dt);
+        const [px, py, pw, ph] = slot(items, iv.v, el), k = 1 + Math.min(.35, Math.abs(iv.vel) * .1);
+        const s = vertical ? [box(px, py, pw, ph * k, 16)] : [box(px, py, pw * k, ph, ph / 2)];
+        if (g.v > .01) s.push(vertical ? box(px, py, lerp(pw, pw + 12, g.v), lerp(ph, ph + 14, g.v), 22, { m: .12 }) : box(px, py, lerp(pw, pw + 14, g.v), lerp(ph, ph + 12, g.v), 26, { m: .12 }));
+        return { s, K: 8, anim: iv.m || g.m };
+      },
+    };
+  };
+
+  // 开关：按住时圆钮变成一块透镜，能看到下面的底色
+  const toggle = (el, h) => {
+    const inp = el.querySelector("input");
+    if (!inp) return null;
+    const knob = document.createElement("i"); knob.className = "lg-knob"; h.parts.push(knob);
+    let state = inp.checked, down = false;
+    const kx = new Sp(state ? 1 : 0, 260, 20), g = new Sp(0, 300, 24);
+    inp.addEventListener("pointerdown", () => { down = true; g.t = 1; kick(); });
+    inp.addEventListener("pointerleave", () => { if (down) { down = false; g.t = 0; kick(); } });
+    inp.addEventListener("pointercancel", () => { down = false; g.t = 0; kick(); });
+    inp.addEventListener("change", () => { down = false; g.t = 1; kick(); setTimeout(() => { if (!down) { g.t = 0; kick(); } }, 260); });
+    return {
+      showScene: true,
+      poll: () => inp.checked !== state,
+      scene(x, w, hh) { x.fillStyle = state ? "#34c759" : CLEAR ? "rgba(90,90,100,.3)" : "#e3e3e8"; x.beginPath(); x.roundRect(0, 0, w, hh, hh / 2); x.fill(); },
+      update(dt, w, hh) {
+        if (inp.checked !== state) { state = inp.checked; kx.t = state ? 1 : 0; h.sceneDirty = true; }
+        if (h.snap) { kx.v = kx.t; kx.vel = 0; }
+        kx.step(dt); g.step(dt);
+        const sc = hh / 30, KH = hh - 4, KW = Math.round(KH * 38 / 26), x = lerp(2 + KW / 2, w - 2 - KW / 2, kx.v), y = hh / 2, str = Math.min(10, Math.abs(kx.vel) * 5) * sc;
+        knob.style.width = `${KW + str}px`; knob.style.height = `${KH}px`;
+        knob.style.transform = `translate(${x - (KW + str) / 2 - el.clientLeft}px, ${y - KH / 2 - el.clientTop}px)`;
+        knob.style.opacity = String(1 - cl(g.v * 1.4, 0, 1));
+        const gh = lerp(KH, KH * 40 / 26, g.v);
+        const s = g.v > .01 ? [box(x, y, lerp(KW, KW * 58 / 38, g.v) + str, gh, gh / 2, { m: .22 })] : [];
+        return { s, K: 1, anim: kx.m || g.m };
+      },
+    };
+  };
+
+  // 试聊的标题条和输入框：玻璃底下是正在滚动的聊天，把气泡画进去给玻璃折射
+  const chatLive = { until: 0 };
+  const chatBar = (shape) => (el, h) => ({
+    chat: true,
+    scene(x) { paintUnder(x, el); },
+    update(dt, w, hh) {
+      if (chatLive.until > performance.now()) h.sceneDirty = true;
+      return { s: shape(el, w, hh), K: 8, anim: chatLive.until > performance.now() };
+    },
+  });
+  const VEIL = .8; // 玻璃中间蒙一层白雾，深色气泡滑到字底下时字还看得清；边缘一圈不蒙，弯折照样看得见
+  const headShape = (el, w, hh) => [box(w / 2, hh / 2, w, hh, hh / 2, { f: VEIL })];
+  const inputShape = (el) => {
+    const i = el.querySelector("input");
+    if (!i) return [];
+    return [box(i.offsetLeft + i.offsetWidth / 2 + el.clientLeft, i.offsetTop + i.offsetHeight / 2 + el.clientTop, i.offsetWidth, i.offsetHeight, i.offsetHeight / 2, { f: VEIL })];
+  };
+  const px = (v) => parseFloat(v) || 0;
+  function paintUnder(x, host) {
+    const log = document.getElementById("tryLog");
+    if (!log) return;
+    const hr = host.getBoundingClientRect(), lr = log.getBoundingClientRect();
+    const ox = hr.left, oy = hr.top, top = hr.top - M, bot = hr.bottom + M;
+    x.save(); x.beginPath(); x.rect(lr.left - ox, lr.top - oy, lr.width, lr.height); x.clip();
+    for (const c of log.children) {
+      const r = c.getBoundingClientRect();
+      if (r.bottom < top || r.top > bot || !r.width) continue;
+      paintNode(x, c, ox, oy, top, bot);
+    }
+    x.restore();
+  }
+  function paintNode(x, e, ox, oy, top, bot) {
+    const cs = getComputedStyle(e);
+    if (cs.display === "none" || cs.visibility === "hidden") return;
+    const r = e.getBoundingClientRect();
+    if (!r.width || r.bottom < top || r.top > bot) return;
+    x.save(); x.globalAlpha *= px(cs.opacity) || (cs.opacity === "0" ? 0 : 1);
+    const bgc = cs.backgroundColor;
+    if (bgc && bgc !== "transparent" && !/,\s*0\)$/.test(bgc)) {
+      const lim = Math.min(r.width, r.height) / 2;
+      const rad = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius].map((v) => Math.min(px(v), lim));
+      x.fillStyle = bgc; x.beginPath(); x.roundRect(r.left - ox, r.top - oy, r.width, r.height, rad); x.fill();
+    }
+    if (e.tagName === "IMG") { if (e.complete && e.naturalWidth) x.drawImage(e, r.left - ox, r.top - oy, r.width, r.height); }
+    else if (!/^(INPUT|TEXTAREA|SELECT|svg)$/i.test(e.tagName)) {
+      for (const n of e.childNodes) {
+        if (n.nodeType === 1) paintNode(x, n, ox, oy, top, bot);
+        else if (n.nodeType === 3 && n.nodeValue.trim()) paintText(x, n, cs, ox, oy, top, bot);
+      }
+    }
+    x.restore();
+  }
+  const rg = document.createRange();
+  function paintText(x, n, cs, ox, oy, top, bot) {
+    x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    x.fillStyle = cs.color; x.textBaseline = "middle"; x.textAlign = "left";
+    const s = n.nodeValue;
+    let i = 0;
+    for (const ch of s) {
+      const L = ch.length;
+      if (ch.trim()) {
+        rg.setStart(n, i); rg.setEnd(n, i + L);
+        const rr = rg.getClientRects()[0];
+        if (rr && rr.bottom >= top && rr.top <= bot) x.fillText(ch, rr.left - ox, rr.top - oy + rr.height / 2);
+      }
+      i += L;
+    }
+  }
+  // 背景透明时，气泡滑到标题条和输入框底下会和玻璃里折射出来的那份叠成两层：把聊天区在玻璃底下的那块挖掉，只留折射的
+  function holes() {
+    const log = document.getElementById("tryLog");
+    if (!CLEAR || !log) return;
+    const lr = log.getBoundingClientRect(), W = log.offsetWidth, H = log.offsetHeight;
+    if (!W || !H) return;
+    let d = `M0 0H${W}V${H}H0Z`;
+    for (const el of [document.querySelector(".trycard > .card-head"), document.getElementById("tryInput"), document.querySelector("#tryForm .send")]) {
+      if (!el || !el.offsetWidth) continue;
+      const b = el.getBoundingClientRect(), w = el.offsetWidth, hh = el.offsetHeight, r = Math.min(w, hh) / 2;
+      const x = b.left + b.width / 2 - w / 2 - lr.left - log.clientLeft, y = b.top + b.height / 2 - hh / 2 - lr.top - log.clientTop;
+      d += `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + hh}H${x + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
+    }
+    const v = `path(evenodd, "${d}")`;
+    if (holes.v !== v) { holes.v = v; log.style.clipPath = v; }
+  }
+  function chatDirty() { for (const h of hosts.values()) if (h.api.chat) h.sceneDirty = true; kick(); }
+
+  /* ---------- 找到页面里的玻璃控件 ---------- */
+  const KINDS = [
+    ["#nav", nav(true)], ["#tabbar", nav(false)],
+    [".trycard > .card-head", chatBar(headShape)], ["#tryForm", chatBar(inputShape)],
+    [".send", button(true)], [".btn", button(false)], [".seg", seg], [".switch", toggle],
+  ];
+  const SEL = KINDS.map((k) => k[0]).join(",");
+  function scan() {
+    for (const h of [...hosts.values()]) { if (!h.el.isConnected) unmount(h); else attach(h); }
+    for (const el of document.querySelectorAll(SEL)) {
+      if (hosts.has(el) || el.closest(".lg-cv")) continue;
+      const k = KINDS.find(([s]) => el.matches(s));
+      if (k) mount(el, k[1]);
+    }
+  }
+  let scanQueued = false;
+  const queueScan = () => { if (!scanQueued) { scanQueued = true; queueMicrotask(() => { scanQueued = false; scan(); kick(); }); } };
+
+  /* ---------- loop（只画在动的、刚变过的） ---------- */
+  function frame(now) {
+    const dt = Math.min(.033, (now - last) / 1000); last = now;
+    let busy = false;
+    try {
+      for (const h of hosts.values()) {
+        if (!h.vis) continue;
+        if (!h.sized) size(h);
+        if (!h.w || !h.h) continue;
+        const r = h.api.update(dt, h.w, h.h) || {};
+        h.snap = false;
+        if (r.anim) busy = true;
+        if (h.sceneDirty) { upScene(h); h.dirty = true; }
+        if ((r.draw ?? r.anim) || h.dirty) { draw(h, r); h.dirty = false; }
+      }
+    } catch (err) { console.error("液态玻璃出错，换回普通样式：", err); root.classList.remove("lg-on"); running = false; return; }
+    idle = busy ? 0 : idle + 1;
+    if (idle < 12) requestAnimationFrame(frame); else running = false;
+  }
+
+  root.classList.add("lg-on");
+  scan();
+  new MutationObserver(queueScan).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden"] });
+  const log = document.getElementById("tryLog");
+  if (log) {
+    new MutationObserver(() => { chatLive.until = performance.now() + 450; chatDirty(); }).observe(log, { childList: true, subtree: true, attributes: true, characterData: true });
+    log.addEventListener("scroll", chatDirty, { passive: true });
+    log.addEventListener("load", chatDirty, true);
+  }
+  for (const v of ["pointerdown", "pointerup", "keydown", "change", "input"]) document.addEventListener(v, kick, true);
+  addEventListener("resize", () => { for (const h of hosts.values()) h.sized = false; kick(); });
+  // 代码里直接改了 checked（没有 change 事件）时，也让开关和分段控件跟上
+  setInterval(() => { for (const h of hosts.values()) if (h.vis && h.api.poll?.()) { kick(); break; } }, 400);
+  gc.addEventListener("webglcontextlost", () => root.classList.remove("lg-on"));
+  kick();
+})();
 </script>
 </body>
 </html>

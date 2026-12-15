@@ -435,6 +435,7 @@ export class App extends EventEmitter {
     if (data.length > MAX_STICKER_BYTES) throw new Error(tr("图片太大了，一张最多 {mb} MB", { mb: MAX_STICKER_BYTES / 1024 / 1024 }));
     const kind = sniffImage(data);
     if (!kind) throw new Error(tr("只能放 PNG、JPG、GIF、WebP 图片"));
+    if (kind.animated) throw new Error(tr("目前只支持静图，动图还不能放")); // 微信里按图片发，只显示第一帧
     const sha = crypto.createHash("sha256").update(data).digest("hex");
     const old = this.store.stickerBySha(sha);
     if (old) return { id: old.id, name: old.name, animated: old.animated, existed: true };

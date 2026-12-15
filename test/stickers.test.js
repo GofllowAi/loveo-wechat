@@ -354,16 +354,22 @@ test("设置台：上传（重复的只算一张、不是图的不收）→ 改�
     assert.deepEqual(r.data.items, []);
     assert.match(r.data.habit, /大约每回你 10 次发一次/);
 
-    r = await upload(call, "抱抱.gif", gif(2));
-    assert.deepEqual(r.data, { id: 1, name: "抱抱", animated: true });
+    r = await upload(call, "抱抱.gif", gif(1));
+    assert.deepEqual(r.data, { id: 1, name: "抱抱", animated: false });
     r = await upload(call, "IMG_0231.png", png());
     assert.deepEqual(r.data, { id: 2, name: "", animated: false });
-    r = await upload(call, "再来一张.gif", gif(2));
+    r = await upload(call, "再来一张.gif", gif(1));
     assert.equal(r.data.existed, true);
     assert.equal(r.data.id, 1);
     r = await upload(call, "假图.gif", Buffer.from("<html><script>alert(1)</script></html>"));
     assert.ok(r.status >= 400 && r.status < 500);
     assert.match(r.data.error.message, /只能放 PNG、JPG、GIF、WebP/);
+    // 目前只支持静图：三种动图都不收
+    for (const [name, data] of [["动.gif", gif(2)], ["动.png", png({ animated: true })], ["动.webp", webp({ animated: true })]]) {
+      r = await upload(call, name, data);
+      assert.ok(r.status >= 400 && r.status < 500, name);
+      assert.match(r.data.error.message, /只支持静图/);
+    }
 
     r = await call("/api/sticker", { method: "POST", body: { id: 2, name: "  [晚安]\n" } });
     assert.deepEqual(r.data, { id: 2, name: "晚安", animated: false });
@@ -374,7 +380,7 @@ test("设置台：上传（重复的只算一张、不是图的不收）→ 改�
     assert.equal(r.headers.get("content-type"), "image/gif");
     assert.equal(r.headers.get("x-content-type-options"), "nosniff");
     assert.match(r.headers.get("content-security-policy"), /sandbox/);
-    assert.deepEqual(r.data, gif(2));
+    assert.deepEqual(r.data, gif(1));
     assert.equal((await call("/api/sticker/99")).status, 404);
 
     assert.equal((await call("/api/sticker/2", { method: "DELETE", body: {} })).status, 200);
@@ -405,15 +411,15 @@ test("设置台：单张超过 5 MB 不收", async () => {
 
 test("导出再导入：表情包跟着角色走", async () => {
   await withDemoApp(async ({ call, app }) => {
-    await upload(call, "抱抱.gif", gif(2));
+    await upload(call, "抱抱.gif", gif(1));
     const id = app.status().clone.id;
     const file = path.join(app.home, "out.loveo");
     exportClone(app.home, id, file);
     const copy = importCloneFile(app.home, file);
     const store = new Store(path.join(cloneDir(app.home, copy.id), "data.db"));
     try {
-      assert.deepEqual(store.listStickers().map((s) => [s.name, s.animated]), [["抱抱", true]]);
-      assert.deepEqual(Buffer.from(store.stickerData(store.listStickers()[0].id)), gif(2));
+      assert.deepEqual(store.listStickers().map((s) => [s.name, s.animated]), [["抱抱", false]]);
+      assert.deepEqual(Buffer.from(store.stickerData(store.listStickers()[0].id)), gif(1));
     } finally {
       store.close();
     }

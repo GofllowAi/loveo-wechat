@@ -184,11 +184,11 @@ If you already use OpenClaw, you can also plug loveo into it as a "model"; see [
 
 loveo doesn't come with any stickers; you add your own on the **Stickers** page on the left. Drag images in or click **Add**; you can pick several at once.
 
-- **Formats and size**: PNG, JPG, GIF, WebP (recognised by the file's contents, not its extension), up to 5 MB each and 60 MB per persona in total (every daily backup holds a copy too, so there has to be a limit). Adding the same image twice keeps only one.
+- **Formats and size**: PNG, JPG, GIF, WebP (recognised by the file's contents, not its extension), still images only for now (WeChat gets them as images and shows just the first frame of an animation, so animated files aren't accepted), up to 5 MB each and 60 MB per persona in total (every daily backup holds a copy too, so there has to be a limit). Adding the same image twice keeps only one.
 - **Meaning**: guessed from the file name, so `hug.gif` becomes "hug"; names that say nothing, like `IMG_0231`, are left blank and you can click the image to write one. **Images without a meaning are never sent**, because the AI model can't see the images, only the meanings you wrote.
 - **How often**: counted from the chat history: on average, how many times they spoke for each sticker they sent (separately for right after you sent a sticker, and otherwise). If the history can't tell stickers from ordinary pictures, or kept no placeholders at all, it starts at about once every 10 replies; with little history it's blended with that default; if they spoke more than 200 times without one, they don't send stickers. You can switch to **Less**, **More** or **Never** on the same page.
 - **How one is picked**: each turn, the program decides from that rate whether a sticker is allowed this time (a missed one is remembered, and right after one they take a break, so in the long run it matches their rate). Only then does the AI model get the meanings of a few stickers and decide whether one fits; if none does, it sends none. No stickers when you're upset, ill or arguing, or when they're angry themselves.
-- **Where**: both in **Try chatting** and in WeChat, where it's sent as an image; animated stickers may only show their first frame there. OpenClaw (`/v1`) and the terminal only send text.
+- **Where**: both in **Try chatting** and in WeChat, where it's sent as an image. OpenClaw (`/v1`) and the terminal only send text.
 
 ## Commands
 
